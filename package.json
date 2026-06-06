@@ -1,0 +1,20 @@
+{
+  "name": "cli-utilities",
+  "version": "1.0.0",
+  "description": "CLI utilities for date manipulation and number guessing game",
+  "main": "date-cli.js",
+  "bin": {
+    "date-cli": "./date-cli.js",
+    "guess-number": "./guess-number.js"
+  },
+  "scripts": {
+    "start-date": "node date-cli.js",
+    "start-guess": "node guess-number.js"
+  },
+  "dependencies": {
+    "yargs": "^17.7.2"
+  },
+  "keywords": ["cli", "date", "game", "utility"],
+  "author": "Chaff",
+  "license": "ISC"
+}
