@@ -1,0 +1,17 @@
+{
+  "name": "weather-cli",
+  "version": "1.0.0",
+  "description": "CLI приложение для получения погоды через API weatherstack",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --env-file=.env app.js"
+  },
+  "keywords": ["weather", "cli", "http", "api"],
+  "author": "Chaff25",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^16.4.5"
+  }
+}
