@@ -1,0 +1,14 @@
+{
+  "name": "heads-tails-game",
+  "version": "1.0.0",
+  "description": "Игра 'Орёл или решка' с логированием",
+  "main": "game.js",
+  "type": "module",
+  "scripts": {
+    "start": "node game.js",
+    "analyze": "node analyzer.js"
+  },
+  "keywords": ["game", "heads-tails"],
+  "author": "Chaff25",
+  "license": "ISC"
+}
