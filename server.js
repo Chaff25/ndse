@@ -7,15 +7,24 @@ app.use(express.json());
 const booksRouter = require('./routes/books');
 app.use('/api/books', booksRouter);
 
-app.post('/api/user/login', (req, res) => {
-    res.status(201).json({ 
-        id: 1, 
-        mail: "test@mail.ru" 
-    });
-});
+const userRouter = require('./routes/user');
+app.use('/api/user', userRouter);
 
 app.get('/', (req, res) => {
     res.send('Библиотека API работает!');
+});
+
+app.use((err, req, res, next) => {
+    if (err instanceof multer.MulterError) {
+        if (err.code === 'FILE_TOO_LARGE') {
+            return res.status(400).json({ message: 'Файл слишком большой. Максимальный размер: 10MB' });
+        }
+        return res.status(400).json({ message: err.message });
+    }
+    if (err.message === 'Неподдерживаемый формат файла. Используйте PDF, EPUB или TXT') {
+        return res.status(400).json({ message: err.message });
+    }
+    next(err);
 });
 
 app.listen(PORT, () => {

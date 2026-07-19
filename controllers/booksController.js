@@ -1,4 +1,6 @@
 const books = require('../data/books');
+const path = require('path');
+
 const getBooks = (req, res) => {
     res.json(books);
 };
@@ -16,15 +18,23 @@ const getBookById = (req, res) => {
 
 const createBook = (req, res) => {
     const { title, description, authors, favorite, fileCover, fileName } = req.body;
-    
+    const fileData = req.file ? {
+        fileBook: req.file.path,
+        fileName: req.file.originalname
+    } : {
+        fileBook: '',
+        fileName: fileName || ''
+    };
+
     const newBook = {
         id: Date.now().toString(),
         title,
         description,
         authors,
-        favorite: favorite || 'false',
+        favorite: favorite === 'true' || favorite === true,
         fileCover: fileCover || '',
-        fileName: fileName || ''
+        fileName: fileData.fileName,
+        fileBook: fileData.fileBook
     };
     
     books.push(newBook);
@@ -40,15 +50,21 @@ const updateBook = (req, res) => {
     if (bookIndex === -1) {
         return res.status(404).json({ message: 'Книга не найдена' });
     }
-    
+
+    const fileData = req.file ? {
+        fileBook: req.file.path,
+        fileName: req.file.originalname
+    } : {};
+
     books[bookIndex] = {
         ...books[bookIndex],
         title: title || books[bookIndex].title,
         description: description || books[bookIndex].description,
         authors: authors || books[bookIndex].authors,
-        favorite: favorite || books[bookIndex].favorite,
+        favorite: favorite !== undefined ? (favorite === 'true' || favorite === true) : books[bookIndex].favorite,
         fileCover: fileCover || books[bookIndex].fileCover,
-        fileName: fileName || books[bookIndex].fileName
+        fileName: fileData.fileName || fileName || books[bookIndex].fileName,
+        fileBook: fileData.fileBook || books[bookIndex].fileBook
     };
     
     res.json(books[bookIndex]);
@@ -66,10 +82,31 @@ const deleteBook = (req, res) => {
     res.send('ok');
 };
 
+const downloadBook = (req, res) => {
+    const { id } = req.params;
+    const book = books.find(b => b.id === id);
+    
+    if (!book) {
+        return res.status(404).json({ message: 'Книга не найдена' });
+    }
+    
+    if (!book.fileBook) {
+        return res.status(404).json({ message: 'Файл книги не найден' });
+    }
+    
+    res.download(book.fileBook, book.fileName || 'book.pdf', (err) => {
+        if (err) {
+            console.error('Ошибка при скачивании файла:', err);
+            res.status(500).json({ message: 'Ошибка при скачивании файла' });
+        }
+    });
+};
+
 module.exports = {
     getBooks,
     getBookById,
     createBook,
     updateBook,
-    deleteBook
+    deleteBook,
+    downloadBook
 };

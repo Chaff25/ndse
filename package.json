@@ -8,11 +8,12 @@
     "guess-number": "./guess-number.js"
   },
   "scripts": {
-    "start-date": "node date-cli.js",
-    "start-guess": "node guess-number.js"
+    "start": "node server.js",
+    "dev": "nodemon server.js"
   },
   "dependencies": {
     "express": "^5.2.1",
+    "multer": "^2.2.0",
     "yargs": "^17.7.2"
   },
   "keywords": [
@@ -25,10 +26,5 @@
   "license": "ISC",
   "devDependencies": {
     "nodemon": "^3.1.14"
-  },
-  "scripts": {
-  "start": "node server.js",
-  "dev": "nodemon server.js"
+  }
 }
-}
-
