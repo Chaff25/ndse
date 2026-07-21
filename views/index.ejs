@@ -1,0 +1,35 @@
+<%
+const message = locals.message || null;
+const books = locals.books || [];
+%>
+
+<% if (message) { %>
+    <div class="alert alert-success"><%= message %></div>
+<% } %>
+
+<div class="books-list">
+    <% if (books.length === 0) { %>
+        <div class="empty">📭 Книг пока нет. Создайте первую книгу!</div>
+    <% } else { %>
+        <% books.forEach(book => { %>
+            <div class="book-item">
+                <h3>
+                    <a href="/books/<%= book.id %>"><%= book.title %></a>
+                </h3>
+                <p>
+                    <strong>Автор:</strong> <%= book.authors || 'Не указан' %>
+                    <% if (book.favorite) { %>
+                        <span style="color: #ffc107;">⭐</span>
+                    <% } %>
+                </p>
+                <p>
+                    <a href="/books/<%= book.id %>" class="btn">📖 Подробнее</a>
+                    <a href="/books/<%= book.id %>/update" class="btn btn-warning">✏️ Редактировать</a>
+                    <form action="/books/<%= book.id %>/delete" method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены?')">🗑️ Удалить</button>
+                    </form>
+                </p>
+            </div>
+        <% }) %>
+    <% } %>
+</div>

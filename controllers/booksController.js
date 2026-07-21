@@ -108,5 +108,5 @@ module.exports = {
     createBook,
     updateBook,
     deleteBook,
-    downloadBook
+    downloadBook   
 };

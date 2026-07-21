@@ -1,0 +1,46 @@
+<%
+const error = locals.error || null;
+const book = locals.book || {};
+%>
+
+<% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+<% } %>
+
+<form action="/books" method="POST" enctype="multipart/form-data">
+    <div class="form-group">
+        <label for="title">Название книги *</label>
+        <input type="text" id="title" name="title" required value="<%= book.title || '' %>">
+    </div>
+    
+    <div class="form-group">
+        <label for="authors">Автор(ы)</label>
+        <input type="text" id="authors" name="authors" value="<%= book.authors || '' %>">
+    </div>
+    
+    <div class="form-group">
+        <label for="description">Описание</label>
+        <textarea id="description" name="description" rows="4"><%= book.description || '' %></textarea>
+    </div>
+    
+    <div class="form-group">
+        <label for="favorite">Избранное</label>
+        <select id="favorite" name="favorite">
+            <option value="false" <%= book.favorite === false ? 'selected' : '' %>>Нет</option>
+            <option value="true" <%= book.favorite === true ? 'selected' : '' %>>Да</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="fileCover">Обложка (название файла)</label>
+        <input type="text" id="fileCover" name="fileCover" value="<%= book.fileCover || '' %>">
+    </div>
+    
+    <div class="form-group">
+        <label for="fileBook">Файл книги (PDF, EPUB, TXT)</label>
+        <input type="file" id="fileBook" name="fileBook" accept=".pdf,.epub,.txt">
+    </div>
+    
+    <button type="submit" class="btn btn-success">✅ Создать книгу</button>
+    <a href="/books" class="btn">⬅️ Отмена</a>
+</form>

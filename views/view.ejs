@@ -1,0 +1,33 @@
+<%
+const book = locals.book || null;
+const error = locals.error || null;
+%>
+
+<% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+    <a href="/books" class="btn">⬅️ Назад к списку</a>
+<% } else if (book) { %>
+    <div class="book-detail">
+        <h2><%= book.title %></h2>
+        <p><strong>ID:</strong> <%= book.id %></p>
+        <p><strong>Автор(ы):</strong> <%= book.authors || 'Не указан' %></p>
+        <p><strong>Описание:</strong> <%= book.description || 'Нет описания' %></p>
+        <p><strong>Избранное:</strong> <%= book.favorite ? '⭐ Да' : 'Нет' %></p>
+        <p><strong>Обложка:</strong> <%= book.fileCover || 'Нет' %></p>
+        <p><strong>Название файла:</strong> <%= book.fileName || 'Нет' %></p>
+        <% if (book.fileBook) { %>
+            <p>
+                <strong>Файл книги:</strong>
+                <a href="/uploads/<%= book.fileBook.split('/').pop() %>" download>📥 Скачать</a>
+            </p>
+        <% } %>
+    </div>
+    
+    <div class="actions">
+        <a href="/books" class="btn">⬅️ Назад к списку</a>
+        <a href="/books/<%= book.id %>/update" class="btn btn-warning">✏️ Редактировать</a>
+        <form action="/books/<%= book.id %>/delete" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены?')">🗑️ Удалить</button>
+        </form>
+    </div>
+<% } %>
