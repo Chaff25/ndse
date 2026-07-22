@@ -2,19 +2,30 @@ const books = require('../data/books');
 const path = require('path');
 const axios = require('axios'); 
 
-const getBooks = (req, res) => {
-    res.json(books);
+const Book = require('../models/Book');
+
+const getBooks = async (req, res) => {
+    try {
+        const books = await Book.find();
+        res.json(books);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
 };
 
-const getBookById = (req, res) => {
-    const { id } = req.params;
-    const book = books.find(b => b.id === id);
-    
-    if (!book) {
-        return res.status(404).json({ message: 'Книга не найдена' });
+const getBookById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const book = await Book.findOne({ id: id });
+        
+        if (!book) {
+            return res.status(404).json({ message: 'Книга не найдена' });
+        }
+        
+        res.json(book);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
-    
-    res.json(book);
 };
 
 const getBookByIdWithCounter = async (req, res) => {
@@ -47,70 +58,81 @@ const getBookByIdWithCounter = async (req, res) => {
     });
 };
 
-const createBook = (req, res) => {
-    const { title, description, authors, favorite, fileCover, fileName } = req.body;
-    const fileData = req.file ? {
-        fileBook: req.file.path,
-        fileName: req.file.originalname
-    } : {
-        fileBook: '',
-        fileName: fileName || ''
-    };
-
-    const newBook = {
-        id: Date.now().toString(),
-        title,
-        description,
-        authors,
-        favorite: favorite === 'true' || favorite === true,
-        fileCover: fileCover || '',
-        fileName: fileData.fileName,
-        fileBook: fileData.fileBook
-    };
-    
-    books.push(newBook);
-    res.status(201).json(newBook);
+const createBook = async (req, res) => {
+    try {
+        const { title, description, authors, favorite, fileCover, fileName } = req.body;
+        
+        if (!title || title.trim() === '') {
+            return res.status(400).json({ message: 'Название книги обязательно' });
+        }
+        
+        const newBook = new Book({
+            title: title.trim(),
+            description: description || '',
+            authors: authors || '',
+            favorite: favorite || 'false',
+            fileCover: fileCover || '',
+            fileName: fileName || ''
+        });
+        
+        await newBook.save();
+        res.status(201).json(newBook);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
 };
 
-const updateBook = (req, res) => {
-    const { id } = req.params;
-    const { title, description, authors, favorite, fileCover, fileName } = req.body;
-    
-    const bookIndex = books.findIndex(b => b.id === id);
-    
-    if (bookIndex === -1) {
-        return res.status(404).json({ message: 'Книга не найдена' });
+const updateBook = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { title, description, authors, favorite, fileCover, fileName } = req.body;
+        
+        // Ищем книгу по id
+        const book = await Book.findOne({ id: id });
+        
+        if (!book) {
+            return res.status(404).json({ message: 'Книга не найдена' });
+        }
+        
+        if (title && title.trim() !== '') {
+            book.title = title.trim();
+        }
+        if (description !== undefined) {
+            book.description = description;
+        }
+        if (authors !== undefined) {
+            book.authors = authors;
+        }
+        if (favorite !== undefined) {
+            book.favorite = favorite;
+        }
+        if (fileCover !== undefined) {
+            book.fileCover = fileCover;
+        }
+        if (fileName !== undefined) {
+            book.fileName = fileName;
+        }
+        
+        await book.save();
+        res.json(book);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
-
-    const fileData = req.file ? {
-        fileBook: req.file.path,
-        fileName: req.file.originalname
-    } : {};
-
-    books[bookIndex] = {
-        ...books[bookIndex],
-        title: title || books[bookIndex].title,
-        description: description || books[bookIndex].description,
-        authors: authors || books[bookIndex].authors,
-        favorite: favorite !== undefined ? (favorite === 'true' || favorite === true) : books[bookIndex].favorite,
-        fileCover: fileCover || books[bookIndex].fileCover,
-        fileName: fileData.fileName || fileName || books[bookIndex].fileName,
-        fileBook: fileData.fileBook || books[bookIndex].fileBook
-    };
-    
-    res.json(books[bookIndex]);
 };
 
-const deleteBook = (req, res) => {
-    const { id } = req.params;
-    const bookIndex = books.findIndex(b => b.id === id);
-    
-    if (bookIndex === -1) {
-        return res.status(404).json({ message: 'Книга не найдена' });
+const deleteBook = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const book = await Book.findOneAndDelete({ id: id });
+        
+        if (!book) {
+            return res.status(404).json({ message: 'Книга не найдена' });
+        }
+        
+        res.send('ok');
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
-    
-    books.splice(bookIndex, 1);
-    res.send('ok');
 };
 
 const downloadBook = (req, res) => {

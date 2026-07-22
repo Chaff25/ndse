@@ -7,11 +7,13 @@ services:
     environment:
       - NODE_ENV=production
       - COUNTER_SERVICE_URL=http://counter-service:3001
+      - MONGODB_URI=mongodb://admin:admin123@mongodb:27017/library?authSource=admin
     volumes:
       - ./data:/app/data
       - ./uploads:/app/uploads
     depends_on:
       - counter-service
+      - mongodb
     networks:
       - library-network
 
@@ -26,6 +28,23 @@ services:
       - ./counter-service/data:/app/data
     networks:
       - library-network
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: library
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - library-network
+
+volumes:
+  mongodb_data:
 
 networks:
   library-network:

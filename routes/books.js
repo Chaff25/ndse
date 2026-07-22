@@ -7,12 +7,12 @@ router.get('/', booksController.getBooks);
 
 router.get('/:id', booksController.getBookById);
 
-router.get('/:id/download', booksController.downloadBook);
-
 router.post('/', upload.single('fileBook'), booksController.createBook);
 
 router.put('/:id', upload.single('fileBook'), booksController.updateBook);
 
 router.delete('/:id', booksController.deleteBook);
+
+router.get('/:id/download', booksController.downloadBook);
 
 module.exports = router;
