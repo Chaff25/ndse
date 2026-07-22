@@ -1,5 +1,6 @@
 const books = require('../data/books');
 const path = require('path');
+const axios = require('axios'); 
 
 const getBooks = (req, res) => {
     res.json(books);
@@ -14,6 +15,36 @@ const getBookById = (req, res) => {
     }
     
     res.json(book);
+};
+
+const getBookByIdWithCounter = async (req, res) => {
+    const { id } = req.params;
+    const book = books.find(b => b.id === id);
+    
+    if (!book) {
+        return res.status(404).json({ message: 'Книга не найдена' });
+    }
+    
+    try {
+        const counterServiceUrl = process.env.COUNTER_SERVICE_URL || 'http://counter-service:3001';
+        await axios.post(`${counterServiceUrl}/counter/${id}/incr`);
+    } catch (error) {
+        console.error('Error updating counter:', error.message);
+    }
+    
+    let count = 0;
+    try {
+        const counterServiceUrl = process.env.COUNTER_SERVICE_URL || 'http://counter-service:3001';
+        const response = await axios.get(`${counterServiceUrl}/counter/${id}`);
+        count = response.data.count;
+    } catch (error) {
+        console.error('Error getting counter:', error.message);
+    }
+    
+    res.json({ 
+        ...book, 
+        views: count 
+    });
 };
 
 const createBook = (req, res) => {
@@ -105,6 +136,7 @@ const downloadBook = (req, res) => {
 module.exports = {
     getBooks,
     getBookById,
+    getBookByIdWithCounter,
     createBook,
     updateBook,
     deleteBook,

@@ -3,6 +3,7 @@ const router = express.Router();
 const upload = require('../middlewares/upload');
 const books = require('../data/books');
 const fs = require('fs');
+const axios = require('axios'); 
 
 const renderWithLayout = (res, template, data = {}) => {
     res.render('layout', {
@@ -61,7 +62,7 @@ router.post('/books', upload.single('fileBook'), (req, res) => {
     res.redirect('/books');
 });
 
-router.get('/books/:id', (req, res) => {
+router.get('/books/:id', async (req, res) => {
     const book = books.find(b => b.id === req.params.id);
     
     if (!book) {
@@ -71,9 +72,24 @@ router.get('/books/:id', (req, res) => {
         });
     }
     
+    let views = 0;
+    try {
+        const counterServiceUrl = process.env.COUNTER_SERVICE_URL || 'http://counter-service:3001';
+        
+        await axios.post(`${counterServiceUrl}/counter/${book.id}/incr`);
+        
+        const response = await axios.get(`${counterServiceUrl}/counter/${book.id}`);
+        views = response.data.count;
+        
+        console.log(`Книга "${book.title}" просмотрена ${views} раз(а)`);
+    } catch (error) {
+        console.error('Ошибка при работе со счётчиком:', error.message);
+    }
+    
     renderWithLayout(res, 'view', {
         title: book.title,
-        book: book
+        book: book,
+        views: views 
     });
 });
 
