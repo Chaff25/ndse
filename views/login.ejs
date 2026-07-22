@@ -1,0 +1,120 @@
+<!-- views/login.ejs -->
+<div class="auth-container">
+    <h2>Вход / Регистрация</h2>
+    
+    <div class="auth-tabs">
+        <button class="tab-btn active" data-tab="login">Вход</button>
+        <button class="tab-btn" data-tab="signup">Регистрация</button>
+    </div>
+    
+    <div id="login-form" class="auth-form active">
+        <h3>Вход</h3>
+        <form action="/api/user/login" method="POST">
+            <div class="form-group">
+                <label for="login-email">Email</label>
+                <input type="email" id="login-email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Пароль</label>
+                <input type="password" id="login-password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-success">Войти</button>
+        </form>
+    </div>
+    
+    <div id="signup-form" class="auth-form">
+        <h3>Регистрация</h3>
+        <form action="/api/user/signup" method="POST">
+            <div class="form-group">
+                <label for="signup-name">Имя</label>
+                <input type="text" id="signup-name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="signup-email">Email</label>
+                <input type="email" id="signup-email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="signup-password">Пароль (минимум 6 символов)</label>
+                <input type="password" id="signup-password" name="password" minlength="6" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+        </form>
+    </div>
+</div>
+
+<style>
+.auth-container {
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid #ddd;
+    background: #f5f5f5;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+.tab-btn.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.tab-btn:hover:not(.active) {
+    background: #e9ecef;
+}
+
+.auth-form {
+    display: none;
+    padding: 20px 0;
+}
+
+.auth-form.active {
+    display: block;
+}
+
+.auth-form h3 {
+    margin-bottom: 20px;
+    color: #333;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tabs = document.querySelectorAll('.tab-btn');
+    const forms = {
+        login: document.getElementById('login-form'),
+        signup: document.getElementById('signup-form')
+    };
+    
+    tabs.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            tabs.forEach(function(b) {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            const tab = this.dataset.tab;
+            Object.keys(forms).forEach(function(key) {
+                if (key === tab) {
+                    forms[key].classList.add('active');
+                } else {
+                    forms[key].classList.remove('active');
+                }
+            });
+        });
+    });
+});
+</script>

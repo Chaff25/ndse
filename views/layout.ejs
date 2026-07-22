@@ -23,11 +23,51 @@
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
-        h1 {
-            color: #333;
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             margin-bottom: 20px;
             padding-bottom: 10px;
             border-bottom: 2px solid #007bff;
+        }
+        header h1 {
+            color: #333;
+            margin: 0;
+            border: none;
+            padding: 0;
+        }
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .user-nav a, .user-nav button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+        .user-nav .btn-login {
+            background: #28a745;
+            color: white;
+        }
+        .user-nav .btn-logout {
+            background: #dc3545;
+            color: white;
+        }
+        .user-nav .btn-profile {
+            background: #007bff;
+            color: white;
+        }
+        .user-nav .user-name {
+            font-weight: bold;
+            color: #333;
+        }
+        .user-nav a:hover, .user-nav button:hover {
+            opacity: 0.9;
         }
         .nav {
             margin-bottom: 20px;
@@ -137,14 +177,51 @@
             padding: 20px;
             text-align: center;
         }
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        .flash-messages .alert {
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1><%= title %></h1>
+        <header>
+            <h1><%= title %></h1>
+            <div class="user-nav">
+                <% if (locals.user) { %>
+                    <span class="user-name">👤 <%= locals.user.name %></span>
+                    <a href="/api/user/me" class="btn-profile">Профиль</a>
+                    <form action="/api/user/logout" method="POST" style="display:inline;">
+                        <button type="submit" class="btn-logout">Выйти</button>
+                    </form>
+                <% } else { %>
+                    <a href="/api/user/login" class="btn-login">🔑 Войти</a>
+                <% } %>
+            </div>
+        </header>
+
+        <div class="flash-messages">
+            <% if (locals.success && locals.success.length > 0) { %>
+                <div class="alert alert-success">
+                    <%= locals.success %>
+                </div>
+            <% } %>
+            <% if (locals.error && locals.error.length > 0) { %>
+                <div class="alert alert-danger">
+                    <%= locals.error %>
+                </div>
+            <% } %>
+        </div>
+
         <div class="nav">
             <a href="/books">📚 Все книги</a>
-            <a href="/books/create">➕ Создать книгу</a>
+            <% if (locals.user) { %>
+                <a href="/books/create">➕ Создать книгу</a>
+            <% } else { %>
+                <span style="color: #999; font-size: 14px;">Авторизуйтесь, чтобы создавать книги</span>
+            <% } %>
         </div>
         
         <%- content %>

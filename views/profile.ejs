@@ -1,0 +1,90 @@
+<%
+const user = locals.user || null;
+%>
+
+<div class="profile-container">
+    <h2>Мой профиль</h2>
+    
+    <% if (user) { %>
+        <div class="profile-info">
+            <div class="profile-avatar">
+                <span class="avatar-placeholder"><%= user.name.charAt(0).toUpperCase() %></span>
+            </div>
+            
+            <div class="profile-details">
+                <p><strong>Имя:</strong> <%= user.name %></p>
+                <p><strong>Email:</strong> <%= user.email %></p>
+                <p><strong>ID:</strong> <%= user.id %></p>
+                <p><strong>Зарегистрирован:</strong> <%= new Date(user.createdAt).toLocaleDateString('ru-RU', { 
+                    day: '2-digit', 
+                    month: '2-digit', 
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) %></p>
+            </div>
+        </div>
+        
+        <div class="profile-actions">
+            <a href="/books" class="btn">📚 Перейти к книгам</a>
+            <form action="/api/user/logout" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-danger">🚪 Выйти</button>
+            </form>
+        </div>
+    <% } else { %>
+        <div class="empty">
+            <p>Пожалуйста, <a href="/api/user/login">войдите</a> в систему</p>
+        </div>
+    <% } %>
+</div>
+
+<style>
+.profile-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.profile-info {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+}
+
+.avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.profile-details p {
+    margin: 8px 0;
+    font-size: 16px;
+}
+
+.profile-details strong {
+    display: inline-block;
+    width: 100px;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+</style>

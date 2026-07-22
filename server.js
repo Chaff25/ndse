@@ -1,26 +1,50 @@
 const express = require('express');
+const session = require('express-session');
+const flash = require('connect-flash');
+const passport = require('./config/passport');
+const connectDB = require('./config/db');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
-const connectDB = require('./config/db');
 
 connectDB();
 
 app.set('view engine', 'ejs');
 app.set('views', './views');
 
-// Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
 
+app.use(session({
+    secret: process.env.SESSION_SECRET || 'your-secret-key-change-in-production',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 24 * 60 * 60 * 1000
+    }
+}));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use(flash());
+
+app.use((req, res, next) => {
+    res.locals.user = req.user || null;
+    res.locals.error = req.flash('error');
+    res.locals.success = req.flash('success');
+    next();
+});
+
 const booksRouter = require('./routes/books');
-app.use('/api/books', booksRouter);
-
 const viewsRouter = require('./routes/views');
-app.use('/', viewsRouter);
-
 const userRouter = require('./routes/user');
+
+app.use('/api/books', booksRouter);
+app.use('/', viewsRouter);
 app.use('/api/user', userRouter);
 
 app.get('/', (req, res) => {
@@ -28,7 +52,7 @@ app.get('/', (req, res) => {
 });
 
 app.use((err, req, res, next) => {
-    console.error(err.stack);
+    console.error('❌ Ошибка:', err.stack);
     res.status(500).send('Что-то пошло не так!');
 });
 
