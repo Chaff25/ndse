@@ -1,0 +1,18 @@
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task2> docker pull node:15.14
+15.14: Pulling from library/node
+Digest: sha256:608bba799613b1ebf754034ae008849ba51e88b23271412427b76d60ae0d0627
+Status: Image is up to date for node:15.14
+docker.io/library/node:15.14
+
+What's next:
+    View a summary of image vulnerabilities and recommendations → docker scout quickview node:15.14
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task2> docker run -it --name mynode -e NAME="Лидия" -e SURNAME="К" node:15.14 /bin/bash
+root@936fa5bd7e24:/# node -e 'console.log("Привет, " + process.env.NAME + " " + process.env.SURNAME + "!")'
+Привет, Лидия К!
+root@936fa5bd7e24:/# exit
+exit
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task2> docker rm -f mynode
+mynode
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task2> docker rmi node:15.14
+Untagged: node:15.14
+Deleted: sha256:608bba799613b1ebf754034ae008849ba51e88b23271412427b76d60ae0d0627

@@ -1,0 +1,76 @@
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker pull busybox:latest
+latest: Pulling from library/busybox
+b05093807bb0: Pull complete
+7270b3e1860c: Download complete
+Digest: sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d
+Status: Downloaded newer image for busybox:latest
+docker.io/library/busybox:latest
+
+What's next:
+    View a summary of image vulnerabilities and recommendations → docker scout quickview busybox:latest
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker run --name pinger busybox:latest ping -c 7 netology.ru
+PING netology.ru (51.250.51.8): 56 data bytes
+64 bytes from 51.250.51.8: seq=0 ttl=63 time=43.533 ms
+64 bytes from 51.250.51.8: seq=1 ttl=63 time=35.156 ms
+64 bytes from 51.250.51.8: seq=2 ttl=63 time=44.950 ms
+64 bytes from 51.250.51.8: seq=3 ttl=63 time=41.323 ms
+64 bytes from 51.250.51.8: seq=4 ttl=63 time=40.191 ms
+64 bytes from 51.250.51.8: seq=5 ttl=63 time=36.033 ms
+64 bytes from 51.250.51.8: seq=6 ttl=63 time=37.969 ms
+
+--- netology.ru ping statistics ---
+7 packets transmitted, 7 packets received, 0% packet loss
+round-trip min/avg/max = 35.156/39.879/44.950 ms
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker ps -a
+CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS                     PORTS     NAMES
+079af88a3901   busybox:latest   "ping -c 7 netology.…"   13 seconds ago   Exited (0) 7 seconds ago             pinger
+a059b650bf58   node:15.14       "docker-entrypoint.s…"   21 hours ago     Exited (1) 21 hours ago              mynode
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker logs pinger
+PING netology.ru (51.250.51.8): 56 data bytes
+64 bytes from 51.250.51.8: seq=0 ttl=63 time=43.533 ms
+64 bytes from 51.250.51.8: seq=1 ttl=63 time=35.156 ms
+64 bytes from 51.250.51.8: seq=2 ttl=63 time=44.950 ms
+64 bytes from 51.250.51.8: seq=3 ttl=63 time=41.323 ms
+64 bytes from 51.250.51.8: seq=4 ttl=63 time=40.191 ms
+64 bytes from 51.250.51.8: seq=5 ttl=63 time=36.033 ms
+64 bytes from 51.250.51.8: seq=6 ttl=63 time=37.969 ms
+
+--- netology.ru ping statistics ---
+7 packets transmitted, 7 packets received, 0% packet loss
+round-trip min/avg/max = 35.156/39.879/44.950 ms
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker start pinger
+pinger
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker ps -a
+CONTAINER ID   IMAGE            COMMAND                  CREATED          STATUS                    PORTS     NAMES
+079af88a3901   busybox:latest   "ping -c 7 netology.…"   39 seconds ago   Up 6 seconds                        pinger
+a059b650bf58   node:15.14       "docker-entrypoint.s…"   21 hours ago     Exited (1) 21 hours ago             mynode
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker logs pinger
+PING netology.ru (51.250.51.8): 56 data bytes
+64 bytes from 51.250.51.8: seq=0 ttl=63 time=43.533 ms
+64 bytes from 51.250.51.8: seq=1 ttl=63 time=35.156 ms
+64 bytes from 51.250.51.8: seq=2 ttl=63 time=44.950 ms
+64 bytes from 51.250.51.8: seq=3 ttl=63 time=41.323 ms
+64 bytes from 51.250.51.8: seq=4 ttl=63 time=40.191 ms
+64 bytes from 51.250.51.8: seq=5 ttl=63 time=36.033 ms
+64 bytes from 51.250.51.8: seq=6 ttl=63 time=37.969 ms
+
+--- netology.ru ping statistics ---
+7 packets transmitted, 7 packets received, 0% packet loss
+round-trip min/avg/max = 35.156/39.879/44.950 ms
+PING netology.ru (51.250.51.8): 56 data bytes
+64 bytes from 51.250.51.8: seq=0 ttl=63 time=34.736 ms
+64 bytes from 51.250.51.8: seq=1 ttl=63 time=37.798 ms
+64 bytes from 51.250.51.8: seq=2 ttl=63 time=35.919 ms
+64 bytes from 51.250.51.8: seq=3 ttl=63 time=42.650 ms
+64 bytes from 51.250.51.8: seq=4 ttl=63 time=36.375 ms
+64 bytes from 51.250.51.8: seq=5 ttl=63 time=35.094 ms
+64 bytes from 51.250.51.8: seq=6 ttl=63 time=34.032 ms
+
+--- netology.ru ping statistics ---
+7 packets transmitted, 7 packets received, 0% packet loss
+round-trip min/avg/max = 34.032/36.657/42.650 ms
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker rm pinger
+pinger
+PS C:\Users\Зяблик\Desktop\net\ndse\docker\task1> docker rmi busybox:latest
+Untagged: busybox:latest
+Deleted: sha256:fd8d9aa63ba2f0982b5304e1ee8d3b90a210bc1ffb5314d980eb6962f1a9715d
