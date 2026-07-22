@@ -174,4 +174,34 @@ router.post('/books/:id/delete', async (req, res) => {
     }
 });
 
+router.get('/books/:id', async (req, res) => {
+    try {
+        const book = await Book.findOne({ id: req.params.id });
+        
+        if (!book) {
+            return renderWithLayout(res, 'view', {
+                title: 'Книга не найдена',
+                error: 'Книга с таким ID не найдена'
+            });
+        }
+        
+        const comments = await Comment.find({ bookId: book.id })
+            .sort({ createdAt: -1 })
+            .limit(50);
+        
+        renderWithLayout(res, 'view', {
+            title: book.title,
+            book: book,
+            views: 0,
+            comments: comments,
+            user: req.user || null
+        });
+    } catch (error) {
+        renderWithLayout(res, 'view', {
+            title: 'Ошибка',
+            error: error.message
+        });
+    }
+});
+
 module.exports = router;

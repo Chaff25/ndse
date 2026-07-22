@@ -3,6 +3,7 @@ const path = require('path');
 const axios = require('axios'); 
 
 const Book = require('../models/Book');
+const Comment = require('../models/Comment');
 
 const getBooks = async (req, res) => {
     try {
@@ -87,7 +88,6 @@ const updateBook = async (req, res) => {
         const { id } = req.params;
         const { title, description, authors, favorite, fileCover, fileName } = req.body;
         
-        // Ищем книгу по id
         const book = await Book.findOne({ id: id });
         
         if (!book) {
@@ -155,12 +155,59 @@ const downloadBook = (req, res) => {
     });
 };
 
+const getComments = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const comments = await Comment.find({ bookId: id })
+            .sort({ createdAt: -1 })
+            .limit(100);
+        res.json(comments);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+const addComment = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { text } = req.body;
+        
+        if (!text || text.trim() === '') {
+            return res.status(400).json({ message: 'Текст комментария не может быть пустым' });
+        }
+        
+        const userName = req.user ? req.user.name : 'Аноним';
+        
+        const comment = new Comment({
+            bookId: id,
+            userName,
+            text: text.trim()
+        });
+        
+        await comment.save();
+        
+        const io = req.app.get('io');
+        io.to(`book-${id}`).emit('new-comment', {
+            id: comment._id,
+            bookId: comment.bookId,
+            userName: comment.userName,
+            text: comment.text,
+            createdAt: comment.createdAt
+        });
+        
+        res.status(201).json(comment);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     getBooks,
     getBookById,
-    getBookByIdWithCounter,
     createBook,
     updateBook,
     deleteBook,
-    downloadBook   
+    downloadBook,
+    getComments,
+    addComment
 };

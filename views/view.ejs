@@ -1,12 +1,18 @@
 <%
 const book = locals.book || null;
 const error = locals.error || null;
+const views = locals.views || 0;
+const comments = locals.comments || [];
+const user = locals.user || null;
 %>
 
 <% if (error) { %>
     <div class="alert alert-danger"><%= error %></div>
     <a href="/books" class="btn">⬅️ Назад к списку</a>
 <% } else if (book) { %>
+    <input type="hidden" id="book-id" value="<%= book.id %>">
+    <input type="hidden" id="user-data" value='<%= JSON.stringify(user) %>'>
+    
     <div class="book-detail">
         <h2><%= book.title %></h2>
         <p><strong>ID:</strong> <%= book.id %></p>
@@ -24,11 +30,198 @@ const error = locals.error || null;
         <p><strong>👁️ Просмотров:</strong> <%= views %></p>
     </div>
     
+    <div class="comments-section">
+        <h3>💬 Обсуждение книги</h3>
+        
+        <div id="notifications"></div>
+        <div id="comment-error" class="alert alert-danger" style="display:none;"></div>
+        
+        <div class="comment-form-wrapper">
+            <h4>Добавить комментарий</h4>
+            <% if (user) { %>
+                <form id="comment-form">
+                    <div class="form-group">
+                        <label for="comment-text">Ваш комментарий:</label>
+                        <textarea id="comment-text" class="comment-textarea" 
+                                  placeholder="Напишите своё мнение о книге..." 
+                                  rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success">💬 Отправить</button>
+                </form>
+            <% } else { %>
+                <div class="alert alert-info">
+                    🔑 <a href="/api/user/login">Войдите</a> или <a href="/api/user/login">зарегистрируйтесь</a>, 
+                    чтобы оставлять комментарии
+                </div>
+            <% } %>
+        </div>
+        
+        <div class="comments-list-wrapper">
+            <h4>Комментарии (<span id="comments-count"><%= comments.length %></span>)</h4>
+            <div id="comments-list">
+                <% if (comments.length === 0) { %>
+                    <div class="empty">💭 Пока нет комментариев. Будьте первым!</div>
+                <% } else { %>
+                    <% comments.forEach(comment => { %>
+                        <div class="comment-item">
+                            <div class="comment-header">
+                                <strong><%= comment.userName %></strong>
+                                <span class="comment-date">
+                                    <%= new Date(comment.createdAt).toLocaleString('ru-RU', {
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }) %>
+                                </span>
+                            </div>
+                            <div class="comment-text"><%= comment.text %></div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    
     <div class="actions">
         <a href="/books" class="btn">⬅️ Назад к списку</a>
-        <a href="/books/<%= book.id %>/update" class="btn btn-warning">✏️ Редактировать</a>
-        <form action="/books/<%= book.id %>/delete" method="POST" style="display:inline;">
-            <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены?')">🗑️ Удалить</button>
-        </form>
+        <% if (user) { %>
+            <a href="/books/<%= book.id %>/update" class="btn btn-warning">✏️ Редактировать</a>
+            <form action="/books/<%= book.id %>/delete" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены?')">🗑️ Удалить</button>
+            </form>
+        <% } %>
     </div>
+    
+    <style>
+        .comments-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .comments-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .comment-form-wrapper {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .comment-form-wrapper h4 {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .comment-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .comment-textarea:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+        
+        .comments-list-wrapper {
+            margin-top: 20px;
+        }
+        
+        .comments-list-wrapper h4 {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .comment-item {
+            padding: 12px 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #28a745;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        
+        .comment-header strong {
+            color: #007bff;
+        }
+        
+        .comment-date {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .comment-text {
+            font-size: 15px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            color: #333;
+        }
+        
+        .notification {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            padding: 10px 15px;
+            border-radius: 4px;
+        }
+        
+        .alert-info a {
+            color: #0c5460;
+            font-weight: bold;
+        }
+        
+        .comment-form-wrapper .btn-success {
+            margin-top: 10px;
+        }
+    </style>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/comments.js"></script>
 <% } %>

@@ -3,8 +3,13 @@ const session = require('express-session');
 const flash = require('connect-flash');
 const passport = require('./config/passport');
 const connectDB = require('./config/db');
+const http = require('http');          
+const socketIO = require('socket.io'); 
 
 const app = express();
+const server = http.createServer(app);  
+const io = socketIO(server);           
+
 const PORT = process.env.PORT || 3000;
 
 connectDB();
@@ -39,6 +44,11 @@ app.use((req, res, next) => {
     next();
 });
 
+app.use((req, res, next) => {
+    req.io = io; 
+    next();
+});
+
 const booksRouter = require('./routes/books');
 const viewsRouter = require('./routes/views');
 const userRouter = require('./routes/user');
@@ -51,12 +61,16 @@ app.get('/', (req, res) => {
     res.redirect('/books');
 });
 
+const initSocket = require('./socket');
+initSocket(io);
+
 app.use((err, req, res, next) => {
     console.error('❌ Ошибка:', err.stack);
     res.status(500).send('Что-то пошло не так!');
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`🚀 Сервер запущен на порту ${PORT}`);
     console.log(`📚 Перейдите на http://localhost:${PORT}/books`);
+    console.log(`🔌 WebSocket сервер готов к работе`);
 });
