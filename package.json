@@ -13,7 +13,10 @@
     "build": "tsc",
     "type-check": "tsc --noEmit",
     "clean": "rm -rf dist",
-    "test-container": "ts-node src/index.ts"
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
   },
   "dependencies": {
     "axios": "^1.18.1",
@@ -41,15 +44,17 @@
   "author": "Chaff",
   "license": "ISC",
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/connect-flash": "^0.0.40",
     "@types/express": "^5.0.6",
     "@types/express-session": "^1.19.0",
     "@types/inversify": "^2.0.32",
+    "@types/mongoose": "^5.11.96",
     "@types/node": "^26.4.0",
     "@types/passport": "^1.0.17",
     "@types/passport-local": "^1.0.38",
     "nodemon": "^3.1.14",
     "ts-node": "^10.9.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.9.3"
   }
 }

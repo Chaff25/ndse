@@ -1,28 +1,33 @@
+// src/server.ts
 import 'reflect-metadata';
-import express, { Request, Response, NextFunction } from 'express';
+import express from 'express';
 import session from 'express-session';
 import flash from 'connect-flash';
-// import passport from './config/passport.config';
-// import connectDB from './config/db.config'; 
+import passport from './config/passport.config';
+import connectDB from './config/db.config';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
+import dotenv from 'dotenv';
+import path from 'path';
 
-//import authRoutes from './routes/auth.routes';
+import authRoutes from './routes/auth.routes';
 import booksRoutes from './routes/books.routes';
-import userRoutes from './routes/user.routes';
+import viewRoutes from './routes/view.routes';
 
 import { container } from './container/container';
+
+dotenv.config();
 
 const app = express();
 const server = createServer(app);
 const io = new Server(server);
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.HTTP_PORT || 3000;
 
-// connectDB();
+connectDB();
 
 app.set('view engine', 'ejs');
-app.set('views', './views');
+app.set('views', path.join(__dirname, '../views'));
 
 // Middleware
 app.use(express.json());
@@ -40,11 +45,11 @@ app.use(session({
     }
 }));
 
-// app.use(passport.initialize());
-// app.use(passport.session());
+app.use(passport.initialize());
+app.use(passport.session());
 app.use(flash());
 
-app.use((req: Request, res: Response, next: NextFunction) => {
+app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
     const reqAny = req as any;
     res.locals.user = reqAny.user || null;
     res.locals.error = reqAny.flash ? reqAny.flash('error') : [];
@@ -52,15 +57,15 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     next();
 });
 
-//app.use('/api', authRoutes);
+app.use('/api', authRoutes);
 app.use('/api/books', booksRoutes);
-//app.use('/api/user', userRoutes);
+app.use('/', viewRoutes);
 
 app.get('/', (req, res) => {
     res.redirect('/books');
 });
 
-// Socket.IO 
+// Socket.IO
 // const initSocket = require('./socket');
 // initSocket(io);
 

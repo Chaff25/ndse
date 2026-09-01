@@ -6,6 +6,14 @@ export declare abstract class BooksRepository {
     abstract updateBook(id: string, updatedBook: Book): Promise<void>;
     abstract deleteBook(id: string): Promise<void>;
 }
+export declare class MongoBooksRepository extends BooksRepository {
+    private mapToBook;
+    createBook(book: Book): Promise<void>;
+    getBook(id: string): Promise<Book | null>;
+    getBooks(): Promise<Book[]>;
+    updateBook(id: string, updatedBook: Book): Promise<void>;
+    deleteBook(id: string): Promise<void>;
+}
 export declare class InMemoryBooksRepository extends BooksRepository {
     private books;
     createBook(book: Book): Promise<void>;
@@ -14,7 +22,4 @@ export declare class InMemoryBooksRepository extends BooksRepository {
     updateBook(id: string, updatedBook: Book): Promise<void>;
     deleteBook(id: string): Promise<void>;
 }
-export declare const TYPES: {
-    BooksRepository: symbol;
-};
 //# sourceMappingURL=books.repository.d.ts.map

@@ -1,8 +1,9 @@
 import { Container } from 'inversify';
-import { BooksRepository, InMemoryBooksRepository } from '../repositories/books.repository';
+import { BooksRepository, MongoBooksRepository } from '../repositories/books.repository';
 
 const container = new Container();
 
-container.bind(BooksRepository).to(InMemoryBooksRepository);
+// Регистрация репозитория (используем MongoDB версию)
+container.bind(BooksRepository).to(MongoBooksRepository).inSingletonScope();
 
 export { container };

@@ -15,7 +15,7 @@ export class BooksController {
 
     async getBookById(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const id = req.params.id as string; 
+            const id = req.params.id as string;
             const repo = container.get(BooksRepository);
             const book = await repo.getBook(id);
             
@@ -62,7 +62,7 @@ export class BooksController {
 
     async updateBook(req: Request, res: Response, next: NextFunction): Promise<void> {
         try {
-            const id = req.params.id as string; 
+            const id = req.params.id as string;
             const { title, description, authors, favorite, fileCover, fileName, fileBook } = req.body;
             
             const repo = container.get(BooksRepository);

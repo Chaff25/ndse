@@ -6,11 +6,56 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TYPES = exports.InMemoryBooksRepository = exports.BooksRepository = void 0;
+exports.InMemoryBooksRepository = exports.MongoBooksRepository = exports.BooksRepository = void 0;
 const inversify_1 = require("inversify");
+const book_model_1 = require("../models/book.model");
 class BooksRepository {
 }
 exports.BooksRepository = BooksRepository;
+let MongoBooksRepository = class MongoBooksRepository extends BooksRepository {
+    mapToBook(doc) {
+        // Приводим createdAt и updatedAt к Date, если они есть
+        const createdAt = doc.createdAt;
+        const updatedAt = doc.updatedAt;
+        return {
+            id: doc.id,
+            title: doc.title,
+            description: doc.description,
+            authors: doc.authors,
+            favorite: doc.favorite,
+            fileCover: doc.fileCover,
+            fileName: doc.fileName,
+            fileBook: doc.fileBook,
+            createdAt: createdAt instanceof Date ? createdAt.toISOString() : undefined,
+            updatedAt: updatedAt instanceof Date ? updatedAt.toISOString() : undefined
+        };
+    }
+    async createBook(book) {
+        const newBook = new book_model_1.BookModel(book);
+        await newBook.save();
+    }
+    async getBook(id) {
+        const doc = await book_model_1.BookModel.findOne({ id });
+        if (!doc)
+            return null;
+        return this.mapToBook(doc);
+    }
+    async getBooks() {
+        const docs = await book_model_1.BookModel.find();
+        return docs.map(doc => this.mapToBook(doc));
+    }
+    async updateBook(id, updatedBook) {
+        const { id: _, createdAt, ...updateData } = updatedBook;
+        await book_model_1.BookModel.findOneAndUpdate({ id }, { ...updateData, updatedAt: new Date() }, { new: true });
+    }
+    async deleteBook(id) {
+        await book_model_1.BookModel.findOneAndDelete({ id });
+    }
+};
+exports.MongoBooksRepository = MongoBooksRepository;
+exports.MongoBooksRepository = MongoBooksRepository = __decorate([
+    (0, inversify_1.injectable)()
+], MongoBooksRepository);
 let InMemoryBooksRepository = class InMemoryBooksRepository extends BooksRepository {
     constructor() {
         super(...arguments);
@@ -44,7 +89,4 @@ exports.InMemoryBooksRepository = InMemoryBooksRepository;
 exports.InMemoryBooksRepository = InMemoryBooksRepository = __decorate([
     (0, inversify_1.injectable)()
 ], InMemoryBooksRepository);
-exports.TYPES = {
-    BooksRepository: Symbol.for('BooksRepository')
-};
 //# sourceMappingURL=books.repository.js.map
