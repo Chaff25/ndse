@@ -1,17 +1,20 @@
 import { Book } from '../interfaces/book.interface';
 export declare abstract class BooksRepository {
-    abstract createBook(book: Book): void;
-    abstract getBook(id: string): Book | null;
-    abstract getBooks(): Book[];
-    abstract updateBook(id: string, updatedBook: Book): void;
-    abstract deleteBook(id: string): void;
+    abstract createBook(book: Book): Promise<void>;
+    abstract getBook(id: string): Promise<Book | null>;
+    abstract getBooks(): Promise<Book[]>;
+    abstract updateBook(id: string, updatedBook: Book): Promise<void>;
+    abstract deleteBook(id: string): Promise<void>;
 }
 export declare class InMemoryBooksRepository extends BooksRepository {
     private books;
-    createBook(book: Book): void;
-    getBook(id: string): Book | null;
-    getBooks(): Book[];
-    updateBook(id: string, updatedBook: Book): void;
-    deleteBook(id: string): void;
+    createBook(book: Book): Promise<void>;
+    getBook(id: string): Promise<Book | null>;
+    getBooks(): Promise<Book[]>;
+    updateBook(id: string, updatedBook: Book): Promise<void>;
+    deleteBook(id: string): Promise<void>;
 }
+export declare const TYPES: {
+    BooksRepository: symbol;
+};
 //# sourceMappingURL=books.repository.d.ts.map

@@ -1,17 +1,10 @@
 import { Book, CreateBookDTO, UpdateBookDTO } from '../interfaces/book.interface';
 import { BooksRepository } from '../repositories/books.repository';
 
-/**
- * @class BookService
- */
 export class BookService {
     constructor(private repository: BooksRepository) {}
 
-    /**
-     * @param {CreateBookDTO} data 
-     * @returns {Book}
-     */
-    createBook(data: CreateBookDTO): Book {
+    async createBook(data: CreateBookDTO): Promise<Book> {
         const book: Book = {
             ...data,
             id: Date.now().toString(),
@@ -19,33 +12,20 @@ export class BookService {
             updatedAt: new Date().toISOString()
         };
         
-        this.repository.createBook(book);
+        await this.repository.createBook(book);
         return book;
     }
 
-    /**
-     * @param {string} id
-     * @returns {Book | null}
-     */
-    getBook(id: string): Book | null {
-        return this.repository.getBook(id);
+    async getBook(id: string): Promise<Book | null> {
+        return await this.repository.getBook(id);
     }
 
-    /**
-     * @returns {Book[]} 
-     */
-    getBooks(): Book[] {
-        return this.repository.getBooks();
+    async getBooks(): Promise<Book[]> {
+        return await this.repository.getBooks();
     }
 
-    /**
-     * @param {string} id 
-     * @param {UpdateBookDTO} data
-     * @returns {Book}
-     * @throws {Error} 
-     */
-    updateBook(id: string, data: UpdateBookDTO): Book {
-        const existingBook = this.repository.getBook(id);
+    async updateBook(id: string, data: UpdateBookDTO): Promise<Book> {
+        const existingBook = await this.repository.getBook(id);
         if (!existingBook) {
             throw new Error(`Книга с ID ${id} не найдена`);
         }
@@ -56,20 +36,15 @@ export class BookService {
             updatedAt: new Date().toISOString()
         };
 
-        this.repository.updateBook(id, updatedBook);
+        await this.repository.updateBook(id, updatedBook);
         return updatedBook;
     }
 
-    /**
-     * @param {string} id
-     * @returns {void}
-     * @throws {Error}
-     */
-    deleteBook(id: string): void {
-        const existingBook = this.repository.getBook(id);
+    async deleteBook(id: string): Promise<void> {
+        const existingBook = await this.repository.getBook(id);
         if (!existingBook) {
             throw new Error(`Книга с ID ${id} не найдена`);
         }
-        this.repository.deleteBook(id);
+        await this.repository.deleteBook(id);
     }
 }

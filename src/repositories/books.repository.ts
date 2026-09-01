@@ -1,29 +1,31 @@
+import { injectable } from 'inversify';
 import { Book } from '../interfaces/book.interface';
 
 export abstract class BooksRepository {
-    abstract createBook(book: Book): void;
-    abstract getBook(id: string): Book | null;
-    abstract getBooks(): Book[];
-    abstract updateBook(id: string, updatedBook: Book): void;
-    abstract deleteBook(id: string): void;
+    abstract createBook(book: Book): Promise<void>;
+    abstract getBook(id: string): Promise<Book | null>;
+    abstract getBooks(): Promise<Book[]>;
+    abstract updateBook(id: string, updatedBook: Book): Promise<void>;
+    abstract deleteBook(id: string): Promise<void>;
 }
 
+@injectable()
 export class InMemoryBooksRepository extends BooksRepository {
     private books: Book[] = [];
 
-    createBook(book: Book): void {
+    async createBook(book: Book): Promise<void> {
         this.books.push(book);
     }
 
-    getBook(id: string): Book | null {
+    async getBook(id: string): Promise<Book | null> {
         return this.books.find(b => b.id === id) || null;
     }
 
-    getBooks(): Book[] {
+    async getBooks(): Promise<Book[]> {
         return [...this.books];
     }
 
-    updateBook(id: string, updatedBook: Book): void {
+    async updateBook(id: string, updatedBook: Book): Promise<void> {
         const index = this.books.findIndex(b => b.id === id);
         if (index === -1) {
             throw new Error(`Книга с ID ${id} не найдена`);
@@ -31,7 +33,7 @@ export class InMemoryBooksRepository extends BooksRepository {
         this.books[index] = updatedBook;
     }
 
-    deleteBook(id: string): void {
+    async deleteBook(id: string): Promise<void> {
         const index = this.books.findIndex(b => b.id === id);
         if (index === -1) {
             throw new Error(`Книга с ID ${id} не найдена`);
